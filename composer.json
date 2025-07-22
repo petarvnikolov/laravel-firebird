@@ -1,0 +1,52 @@
+{
+  "name": "itdk/laravel-firebird",
+  "type": "library",
+  "description": "Laravel adapter/wrapper around the php_interbase extension.",
+  "license": "proprietary",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "name": "Petar Nikolov",
+      "email": "petar@portlocal.org"
+    }
+  ],
+  "autoload": {
+    "psr-4": {
+      "ITDK\\Firebird\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "ITDK\\Firebird\\Tests\\": "tests/"
+    }
+  },
+  "archive": {
+    "exclude": [
+      "/tests"
+    ]
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "ITDK\\Firebird\\FirebirdServiceProvider"
+      ]
+    }
+  },
+  "require": {
+    "php": "^8.2",
+    "ext-interbase": "3.0.1",
+    "illuminate/support": "^10.0|^11.0|^12.0",
+    "illuminate/database": "^10.0|^11.0|^12.0",
+    "illuminate/container": "^10.0|^11.0|^12.0",
+    "illuminate/events": "^10.0|^11.0|^12.0",
+    "illuminate/console": "^10.0|^11.0|^12.0"
+  },
+  "require-dev": {
+    "mockery/mockery": "^1.6",
+    "phpunit/phpunit": "^11.5",
+    "fakerphp/faker": "^1.24",
+    "orchestra/testbench": "^10.4"
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
+}
