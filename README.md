@@ -2,12 +2,12 @@
 
 An adapter/wrapper library to allow the use of a Firebird database inside a Laravel project. This is a fork of [`harrygulliford/laravel-firebird`](https://github.com/harrygulliford/laravel-firebird) but is based around the `php_interbase` extension, rather than `PDO_FIREBIRD`.
 
-# Requirements
+## Requirements
 
 The machine running the extension **MUST** have `fbclient` and `gds32` libraries installed on it.
 It **MUST** also have the `php_8.2.0-interbase-3.0.1-win-x64-ts` or `php_8.2.0-interbase-3.0.1-linux-x64` downloaded and present in the PHP extensions folder.
 
-## `php.ini`
+### `php.ini`
 ```ini
 extension=php_8.2.0-interbase-3.0.1-win-x64-ts
 ; OR
@@ -16,9 +16,9 @@ extension=php_8.2.0-interbase-3.0.1-win-x64-ts
 
 You can check if it is correctly loaded by executing `php -m` and looking for `interbase` in the output.
 
-# Installation
+## Installation
 
 *WIP*
 
-# TODO
+## TODO
 - [ ] Define the [Installation](#installation) section
