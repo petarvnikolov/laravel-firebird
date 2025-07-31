@@ -1,6 +1,6 @@
 # ITDK Laravel Firebird
 
-An adapter/wrapper library to allow the use of a Firebird database inside a Laravel project. Based around the `php_interbase` extension, rather than `PDO_FIREBIRD`.
+An adapter/wrapper laravel package to allow the use of a Firebird database inside a Laravel project. Based around the `php_interbase` extension, rather than `PDO_FIREBIRD`.
 
 ## Requirements
 
