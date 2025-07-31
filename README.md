@@ -22,3 +22,4 @@ You can check if it is correctly loaded by executing `php -m` and looking for `i
 
 ## TODO
 - [ ] Define the [Installation](#installation) section
+- [ ] Check if the `LIMIT` and `OFFSET` compiling is correct (compare against `harrygulliford/laravel-firebird`
