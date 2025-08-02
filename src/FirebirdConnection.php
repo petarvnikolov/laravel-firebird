@@ -9,6 +9,7 @@ use Illuminate\Database\QueryException;
 use ITDK\Firebird\Query\FirebirdQueryBuilder;
 use ITDK\Firebird\Query\Grammars\FirebirdQueryGrammar;
 use ITDK\Firebird\Query\Processors\FirebirdProcessor;
+use ITDK\Firebird\Schema\FirebirdSchemaBuilder;
 use ITDK\Firebird\Schema\Grammars\FirebirdSchemaGrammar;
 use Throwable;
 
@@ -89,6 +90,17 @@ class FirebirdConnection extends Connection
         return new FirebirdProcessor();
     }
 
+    /**
+     * @inheritdoc
+     */
+    public function getSchemaBuilder(): FirebirdSchemaBuilder
+    {
+        if (is_null($this->schemaGrammar)) {
+            $this->useDefaultSchemaGrammar();
+        }
+
+        return new FirebirdSchemaBuilder($this);
+    }
 
     /**
      * Get a new query builder instance.
