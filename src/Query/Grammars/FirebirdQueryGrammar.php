@@ -30,6 +30,7 @@ class FirebirdQueryGrammar extends Grammar
         'orders',
         // 'limit' and 'offset' are handled in compileColumns() for correct Firebird syntax.
         'unions',
+        'plan', // Add the new plan component
         'lock',
     ];
 
@@ -237,6 +238,18 @@ class FirebirdQueryGrammar extends Grammar
         }
 
         return $value;
+    }
+
+    /**
+     * Compile the query plan.
+     *
+     * @param  Builder  $query
+     * @param  string  $plan
+     * @return string
+     */
+    protected function compilePlan(Builder $query, string $plan): string
+    {
+        return 'PLAN ('.$plan.')';
     }
 
     /**
