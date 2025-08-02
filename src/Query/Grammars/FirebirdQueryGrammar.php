@@ -4,6 +4,13 @@ namespace ITDK\Firebird\Query\Grammars;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Grammars\Grammar;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+use function str_replace;
+use function is_string;
+use function is_null;
+use function array_keys;
 
 class FirebirdQueryGrammar extends Grammar
 {
@@ -21,23 +28,77 @@ class FirebirdQueryGrammar extends Grammar
         'groups',
         'havings',
         'orders',
-        'limit', // In Firebird, limit and offset are part of the select clause
-        'offset',
+        // 'limit' and 'offset' are handled in compileColumns() for correct Firebird syntax.
         'unions',
         'lock',
     ];
 
     /**
-     * Compile a select query into SQL.
+     * All the available clause operators.
+     *
+     * @var string[]
+     */
+    protected $operators = [
+        '=', '<', '>', '<=', '>=', '<>', '!=',
+        'like', 'not like', 'between', 'not between',
+        'containing', 'not containing', 'starting with', 'not starting with',
+        'similar to', 'not similar to', 'is distinct from', 'is not distinct from',
+    ];
+
+    /**
+     * The grammar specific bitwise operators.
+     *
+     * @var array
+     */
+    protected $bitwiseOperators = [
+        '&' => 'BIN_AND',
+        '|' => 'BIN_OR',
+        '^' => 'BIN_XOR',
+    ];
+
+    /**
+     * Compile the columns for the query.
+     * We override this to inject FIRST and SKIP at the correct position.
      *
      * @param Builder $query
+     * @param  array  $columns
+     * @return string|null
+     */
+    protected function compileColumns(Builder $query, $columns): ?string
+    {
+        if (! is_null($query->aggregate)) {
+            return null;
+        }
+
+        $select = $query->distinct ? 'select distinct ' : 'select ';
+
+        // Firebird requires FIRST and SKIP to be between SELECT and the column list.
+        if ($query->limit > 0) {
+            $select .= $this->compileLimit($query, $query->limit).' ';
+        }
+
+        if ($query->offset > 0) {
+            $select .= $this->compileOffset($query, $query->offset).' ';
+        }
+
+        return $select.$this->columnize($columns);
+    }
+
+    /**
+     * Compile an aggregated select clause.
+     *
+     * @param Builder $query
+     * @param  array  $aggregate
      * @return string
      */
-    public function compileSelect(Builder $query): string
+    protected function compileAggregate(Builder $query, $aggregate): string
     {
-        // We use the parent compiler but with our re-ordered selectComponents,
-        // which correctly places FIRST/SKIP for Firebird 2+ compatibility.
-        return parent::compileSelect($query);
+        // Wrap `aggregate` in double quotes to ensure the resultset returns the
+        // column name as a lowercase string. This resolves compatibility with
+        // the framework's paginator.
+        return Str::replaceLast(
+            'as aggregate', 'as "aggregate"', parent::compileAggregate($query, $aggregate)
+        );
     }
 
     /**
@@ -73,8 +134,6 @@ class FirebirdQueryGrammar extends Grammar
      */
     public function compileInsert(Builder $query, array $values): string
     {
-        // If there are no values, we can assume the user wants to use default values.
-        // This is supported by Firebird 2.1+
         if (empty($values)) {
             return 'INSERT INTO '.$this->wrapTable($query->from).' DEFAULT VALUES';
         }
@@ -83,8 +142,7 @@ class FirebirdQueryGrammar extends Grammar
     }
 
     /**
-     * Compile an insert and get the ID statement into SQL.
-     * This is critical for Eloquent's create() method.
+     * Compile an insert and get an ID statement into SQL.
      *
      * @param Builder $query
      * @param  array  $values
@@ -95,8 +153,6 @@ class FirebirdQueryGrammar extends Grammar
     {
         $sql = $this->compileInsert($query, $values);
 
-        // Firebird's RETURNING clause is the standard way to get the new ID.
-        // The sequence (primary key column name) must not be null.
         if (! empty($sequence)) {
             $sql .= ' RETURNING '.$this->wrap($sequence);
         }
@@ -106,7 +162,6 @@ class FirebirdQueryGrammar extends Grammar
 
     /**
      * Compile an "upsert" statement into SQL.
-     * Firebird uses a non-standard "UPDATE OR INSERT" statement.
      *
      * @param Builder $query
      * @param  array  $values
@@ -116,7 +171,6 @@ class FirebirdQueryGrammar extends Grammar
      */
     public function compileUpsert(Builder $query, array $values, array $uniqueBy, array $update): string
     {
-        // We only handle the first row of values for simplicity, as this is the most common case.
         $firstValues = $values[0];
 
         $sql = 'UPDATE OR INSERT INTO '.$this->wrapTable($query->from);
@@ -129,7 +183,6 @@ class FirebirdQueryGrammar extends Grammar
 
     /**
      * Compile a truncate table statement into SQL.
-     * Firebird does not support TRUNCATE, so we must use DELETE.
      *
      * @param Builder $query
      * @return array
@@ -137,6 +190,37 @@ class FirebirdQueryGrammar extends Grammar
     public function compileTruncate(Builder $query): array
     {
         return ['DELETE FROM '.$this->wrapTable($query->from) => []];
+    }
+
+    /**
+     * Compile an update statement with joins into SQL.
+     *
+     * @param Builder $query
+     * @param  string  $table
+     * @param  string  $columns
+     * @param  string  $where
+     * @return string
+     *
+     * @throws RuntimeException
+     */
+    protected function compileUpdateWithJoins(Builder $query, $table, $columns, $where): string
+    {
+        throw new RuntimeException('Firebird does not support UPDATE statements with JOIN clauses directly. Use subqueries instead.');
+    }
+
+    /**
+     * Compile a delete statement with joins into SQL.
+     *
+     * @param Builder $query
+     * @param  string  $table
+     * @param  string  $where
+     * @return string
+     *
+     * @throws RuntimeException
+     */
+    protected function compileDeleteWithJoins(Builder $query, $table, $where): string
+    {
+        throw new RuntimeException('Firebird does not support DELETE statements with JOIN clauses directly. Use subqueries instead.');
     }
 
     /**
@@ -156,6 +240,44 @@ class FirebirdQueryGrammar extends Grammar
     }
 
     /**
+     * Compile a date based where clause.
+     *
+     * @param  string  $type
+     * @param Builder $query
+     * @param  array  $where
+     * @return string
+     */
+    protected function dateBasedWhere($type, Builder $query, $where): string
+    {
+        $value = $this->parameter($where['value']);
+
+        return 'EXTRACT('.$type.' FROM '.$this->wrap($where['column']).') '.$where['operator'].' '.$value;
+    }
+
+    /**
+     * Compile the random statement into SQL.
+     *
+     * @param  string  $seed
+     * @return string
+     */
+    public function compileRandom($seed): string
+    {
+        return 'RAND()';
+    }
+
+    /**
+     * Wrap a union subquery in parentheses.
+     *
+     * @param  string  $sql
+     * @return string
+     */
+    protected function wrapUnion($sql): string
+    {
+        // Firebird does not require UNION subqueries to be wrapped.
+        return $sql;
+    }
+
+    /**
      * Wrap an identifier in quotes.
      *
      * @param  string  $value
@@ -163,7 +285,6 @@ class FirebirdQueryGrammar extends Grammar
      */
     protected function wrapValue($value): string
     {
-        // Firebird uses double quotes for identifiers
         return '"'.str_replace('"', '""', $value).'"';
     }
 
