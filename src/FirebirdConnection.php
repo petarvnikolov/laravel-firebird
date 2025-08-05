@@ -11,6 +11,8 @@ use InvalidArgumentException;
 use ITDK\Firebird\Query\FirebirdQueryBuilder;
 use ITDK\Firebird\Query\Grammars\FirebirdQueryGrammar;
 use ITDK\Firebird\Query\Processors\FirebirdProcessor;
+use ITDK\Firebird\Schema\FirebirdSchemaBuilder;
+use ITDK\Firebird\Schema\Grammars\FirebirdSchemaGrammar;
 use RuntimeException;
 use Throwable;
 
@@ -97,6 +99,16 @@ class FirebirdConnection extends Connection
     }
 
     /**
+     * Get the default schema grammar.
+     *
+     * @return FirebirdSchemaGrammar
+     */
+    protected function getDefaultSchemaGrammar(): FirebirdSchemaGrammar
+    {
+        return new FirebirdSchemaGrammar($this);
+    }
+
+    /**
      * Get the default post-processor.
      *
      * @return FirebirdProcessor
@@ -104,6 +116,20 @@ class FirebirdConnection extends Connection
     protected function getDefaultPostProcessor(): FirebirdProcessor
     {
         return new FirebirdProcessor();
+    }
+
+    /**
+     * Get the schema builder for Firebird.
+     *
+     * @return FirebirdSchemaBuilder
+     */
+    public function getSchemaBuilder(): FirebirdSchemaBuilder
+    {
+        if (is_null($this->schemaGrammar)) {
+            $this->useDefaultSchemaGrammar();
+        }
+
+        return new FirebirdSchemaBuilder($this);
     }
 
     /**
