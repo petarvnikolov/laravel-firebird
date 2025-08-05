@@ -12,7 +12,6 @@ class FirebirdServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Make the package's default options available under the 'firebird' config key.
         $this->mergeConfigFrom(
             __DIR__.'/../config/firebird.php', 'firebird'
         );
@@ -22,7 +21,6 @@ class FirebirdServiceProvider extends ServiceProvider
             $db->extend('firebird', function (array $config, string $name) {
                 $config['name'] = $name;
 
-                // The Connector will handle merging global defaults with this specific connection's config.
                 $connector = new FirebirdConnector();
                 $connection = $connector->connect($config);
 
@@ -36,7 +34,6 @@ class FirebirdServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Make the dedicated configuration file publishable.
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/firebird.php' => config_path('firebird.php'),

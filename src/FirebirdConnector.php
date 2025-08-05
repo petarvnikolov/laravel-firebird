@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 use function array_key_exists;
+use function array_merge;
 use function config;
 use function ibase_connect;
 use function ibase_errmsg;
@@ -26,19 +27,26 @@ class FirebirdConnector extends Connector implements ConnectorInterface
 {
     /**
      * The major server versions officially supported by this driver.
+     *
+     * @var int[]
      */
     protected const SUPPORTED_MAJOR_VERSIONS = [2, 3, 4];
 
     /**
-     * Establish a database connection.
+     * Create a new database connection from the configuration array.
      *
-     * @param  array  $config The specific connection's config from database.php
-     * @return resource
+     * @param array $config The connection configuration array containing host, database, credentials and other options
+     * @return resource The established database connection resource
+     * @throws InvalidArgumentException When required config options are missing
+     * @throws RuntimeException When connection fails or the server is not supported
      */
     public function connect(array $config)
     {
+        // Merge the global defaults with the specific connection's config.
+        $config = $this->mergeDefaults($config);
+
         $this->validateConfig($config);
-        $this->setRuntimeConfig(); // No longer passes $config
+        $this->setRuntimeConfig();
         $connection = $this->establishRawConnection($config);
         $this->validateServer($connection);
 
@@ -46,28 +54,59 @@ class FirebirdConnector extends Connector implements ConnectorInterface
     }
 
     /**
-     * Validate the database configuration array.
+     * Merge the global default options with the connection-specific options.
      *
      * @param  array  $config
-     * @throws InvalidArgumentException
+     * @return array
+     */
+    protected function mergeDefaults(array $config): array
+    {
+        $defaults = config('firebird', []);
+
+        $mapping = [
+            'default_username' => 'username',
+            'default_password' => 'password',
+            'default_charset' => 'charset',
+            'default_prefix' => 'prefix',
+            'default_buffers' => 'buffers',
+            'default_dialect' => 'dialect',
+            'default_role' => 'role',
+        ];
+
+        foreach ($mapping as $defaultKey => $finalKey) {
+            if (isset($defaults[$defaultKey])) {
+                $defaults[$finalKey] = $defaults[$defaultKey];
+            }
+
+            unset($defaults[$defaultKey]);
+        }
+
+        unset($defaults['timestamp_format'], $defaults['date_format'], $defaults['time_format']);
+
+        return array_merge($defaults, $config);
+    }
+
+    /**
+     * Validate the database configuration array.
+     *
+     * @param array $config
+     * @throws RuntimeException
      */
     protected function validateConfig(array $config): void
     {
-        // Password is required in the specific connection config, along with host and database.
-        // Other options can fall back to the global firebird.php defaults.
         $requiredKeys = ['host', 'database', 'password'];
 
         foreach ($requiredKeys as $key) {
-            // Use array_key_exists to allow for null or empty string values,
-            // which might be valid for some configurations (e.g., null password).
-            if (! array_key_exists($key, $config)) {
-                throw new InvalidArgumentException("Database configuration is missing the required '$key' option.");
+            if (!array_key_exists($key, $config)) {
+                throw new RuntimeException("Database configuration is missing the required '$key' option.");
             }
         }
     }
 
     /**
      * Set any runtime-configurable INI settings from the global firebird.php config.
+     *
+     * @return void
      */
     protected function setRuntimeConfig(): void
     {
@@ -85,7 +124,7 @@ class FirebirdConnector extends Connector implements ConnectorInterface
     }
 
     /**
-     * Create the raw ibase connection resource.
+     * Create the raw ibase connection resource from the final merged config.
      *
      * @param  array  $config
      * @return resource
@@ -93,26 +132,16 @@ class FirebirdConnector extends Connector implements ConnectorInterface
      */
     protected function establishRawConnection(array $config)
     {
-        $dsn = $config['host'];
+        $dsn = $config['host'] . (!empty($config['port']) ? '/' . $config['port'] : '') . ':' . $config['database'];
 
-        // Append the port to the host if it is configured.
-        // The format is: hostname/port:database_path
-        if (! empty($config['port'])) {
-            $dsn .= '/' . $config['port'];
-        }
-
-        $dsn .= ':' . $config['database'];
-
-        // Establish the connection, falling back to the global defaults from
-        // config/firebird.php for any non-mandatory options.
         $connection = @ibase_connect(
             $dsn,
-            $config['username'] ?? config('firebird.default_username'),
-            $config['password'], // This is mandatory and comes directly from the connection config.
-            $config['charset'] ?? config('firebird.default_charset'),
-            $config['buffers'] ?? config('firebird.buffers'),
-            $config['dialect'] ?? config('firebird.default_dialect'),
-            $config['role'] ?? config('firebird.default_role')
+            $config['username'],
+            $config['password'],
+            $config['charset'],
+            $config['buffers'],
+            $config['dialect'],
+            $config['role']
         );
 
         if ($connection === false) {
