@@ -31,6 +31,7 @@ return [
     'default_username' => 'SYSDBA',
     'default_password' => null,
     'default_charset' => 'UTF8',
+    'default_prefix' => '',
 
     /*
     |--------------------------------------------------------------------------
@@ -38,14 +39,14 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    // The role to use for the connection.
-    'default_role' => null,
+    // The number of database buffers to allocate. Default is 0.
+    'default_buffers' => 0,
 
     // The SQL dialect to use. Firebird 2+ defaults to dialect 3.
     'default_dialect' => 3,
 
-    // The number of database buffers to allocate. Default is 0.
-    'buffers' => 0,
+    // The role to use for the connection.
+    'default_role' => null,
 
     // --------------------------------------------------------------------
     // Optional INI Settings (for date/time formatting)
