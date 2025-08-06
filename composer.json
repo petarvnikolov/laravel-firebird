@@ -17,7 +17,7 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "PetarNikolov\\Firebird\\Tests\\": "tests/"
+      "Tests\\": "tests/"
     }
   },
   "archive": {

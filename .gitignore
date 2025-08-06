@@ -1,5 +1,9 @@
 /.idea/
 
+.env
+.env.testing
+.env.production
+
 composer.phar
 /vendor/
 
