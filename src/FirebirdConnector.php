@@ -1,6 +1,6 @@
 <?php
 
-namespace ITDK\Firebird;
+namespace PetarNikolov\Firebird;
 
 use Illuminate\Database\Connectors\Connector;
 use Illuminate\Database\Connectors\ConnectorInterface;

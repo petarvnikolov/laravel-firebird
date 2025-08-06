@@ -1,6 +1,6 @@
 <?php
 
-namespace ITDK\Firebird;
+namespace PetarNikolov\Firebird;
 
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\ServiceProvider;

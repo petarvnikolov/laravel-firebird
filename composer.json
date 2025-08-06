@@ -1,8 +1,8 @@
 {
-  "name": "itdk/laravel-firebird",
+  "name": "petarvnikolov/laravel-firebird",
   "type": "library",
   "description": "Laravel adapter/wrapper around the php_interbase extension.",
-  "license": "proprietary",
+  "license": "MPL-1.1",
   "version": "1.0.0",
   "authors": [
     {
@@ -12,12 +12,12 @@
   ],
   "autoload": {
     "psr-4": {
-      "ITDK\\Firebird\\": "src/"
+      "PetarNikolov\\Firebird\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "ITDK\\Firebird\\Tests\\": "tests/"
+      "PetarNikolov\\Firebird\\Tests\\": "tests/"
     }
   },
   "archive": {
@@ -28,7 +28,7 @@
   "extra": {
     "laravel": {
       "providers": [
-        "ITDK\\Firebird\\FirebirdServiceProvider"
+        "PetarNikolov\\Firebird\\FirebirdServiceProvider"
       ]
     }
   },

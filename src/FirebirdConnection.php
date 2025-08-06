@@ -1,6 +1,6 @@
 <?php
 
-namespace ITDK\Firebird;
+namespace PetarNikolov\Firebird;
 
 use Exception;
 use Generator;
@@ -8,9 +8,9 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use InvalidArgumentException;
-use ITDK\Firebird\Query\FirebirdQueryBuilder;
-use ITDK\Firebird\Query\Grammars\FirebirdQueryGrammar;
-use ITDK\Firebird\Query\Processors\FirebirdProcessor;
+use PetarNikolov\Firebird\Query\FirebirdQueryBuilder;
+use PetarNikolov\Firebird\Query\Grammars\FirebirdQueryGrammar;
+use PetarNikolov\Firebird\Query\Processors\FirebirdProcessor;
 use RuntimeException;
 use Throwable;
 

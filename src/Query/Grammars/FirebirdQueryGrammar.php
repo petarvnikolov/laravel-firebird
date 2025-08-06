@@ -1,6 +1,6 @@
 <?php
 
-namespace ITDK\Firebird\Query\Grammars;
+namespace PetarNikolov\Firebird\Query\Grammars;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Grammars\Grammar;

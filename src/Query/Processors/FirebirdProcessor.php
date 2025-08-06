@@ -1,6 +1,6 @@
 <?php
 
-namespace ITDK\Firebird\Query\Processors;
+namespace PetarNikolov\Firebird\Query\Processors;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Processors\Processor;

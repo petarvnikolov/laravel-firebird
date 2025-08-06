@@ -1,6 +1,6 @@
 <?php
 
-namespace ITDK\Firebird\Query;
+namespace PetarNikolov\Firebird\Query;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Expression;
