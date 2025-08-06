@@ -23,3 +23,4 @@ You can check if it is correctly loaded by executing `php -m` and looking for `i
 ## TODO
 - [ ] Define the [Installation](#installation) section
 - [ ] Check if the `LIMIT` and `OFFSET` compiling is correct (compare against `harrygulliford/laravel-firebird`
+- [ ] Make the user of the driver be able to select (per-connection or globally) what type of case-sensitivity should be used: always uppercase - modified by the `wrapValue()` method in `FirebirdQueryGrammar` or the case they specify in the query - as–is
