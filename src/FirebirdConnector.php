@@ -48,7 +48,7 @@ class FirebirdConnector extends Connector implements ConnectorInterface
         $this->validateConfig($config);
         $this->setRuntimeConfig();
         $connection = $this->establishRawConnection($config);
-        $this->validateServer($connection);
+        $this->validateServer($config);
 
         return $connection;
     }
@@ -155,20 +155,34 @@ class FirebirdConnector extends Connector implements ConnectorInterface
     /**
      * Run checks on the live connection to ensure it's a valid and supported Firebird server.
      *
-     * @param  resource  $connection
+     * @param  array  $config
      * @throws RuntimeException
      */
-    protected function validateServer($connection): void
+    protected function validateServer(array $config): void
     {
+        $connection = ibase_service_attach($config['host'] . (!empty($config['port']) ? '/' . $config['port'] : ''), $config['username'], $config['password']);
+
         $implementation = ibase_server_info($connection, IBASE_SVC_IMPLEMENTATION);
         if (!str_contains($implementation, 'Firebird')) {
             throw new RuntimeException('The connected database server does not appear to be a Firebird server.');
         }
 
         $serverVersionString = ibase_server_info($connection, IBASE_SVC_SERVER_VERSION);
-        $serverMajorVersion = (int) $serverVersionString;
+        $serverMajorVersion = 0;
 
-        if (! in_array($serverMajorVersion, self::SUPPORTED_MAJOR_VERSIONS)) {
+        if (preg_match('/Firebird\s+(\d+)\./', $serverVersionString, $matches)) {
+            $serverMajorVersion = (int) $matches[1];
+        }
+
+        elseif (preg_match('/(\d+)\.\d+\.\d+/', $serverVersionString, $matches)) {
+            $serverMajorVersion = (int) $matches[1];
+        }
+
+        if ($serverMajorVersion === 0) {
+            throw new RuntimeException('Could not determine the Firebird server major version from: ' . $serverVersionString);
+        }
+
+        if (!in_array($serverMajorVersion, self::SUPPORTED_MAJOR_VERSIONS)) {
             throw new RuntimeException(
                 sprintf(
                     'Firebird server version %s (major: %d) is not supported. Supported major versions are: %s.',
