@@ -46,7 +46,7 @@ return [
     'default_dialect' => 3,
 
     // The role to use for the connection.
-    'default_role' => null,
+    'default_role' => 'NONE',
 
     // --------------------------------------------------------------------
     // Optional INI Settings (for date/time formatting)
